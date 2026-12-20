@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-PTeHsAi2OuTU/7FKbSkY+ZUycma82HUIQYX9bt9imro='; script-src 'sha256-/5sWfSvFd0sKW7wJw/OGcMFV4nDJDsjiXtbxLrVZutY=' 'sha256-iCEXYTGHpocEMUgupLrgsq+h+jS3c4c31NET3wxjqZU=' 'sha256-RkS077GVjDGBq2cKpDnnYSxgwGRKxqzBgh8pq1fknB8=' 'sha256-3uPzmwdH84uGp511lw/hcYmWokdCYaqjcAzMGeE2C9k='; object-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#17182a">
+<title>Контур — зашифрованные задачи</title>
+<meta name="description" content="Контур: зашифрованная локальная доска задач и резервные копии.">
+<style>
+:root{--canvas:#f7f7fb;--surface:#fff;--ink:#252638;--minor:#65677b;--line:#e4e4ef;--side:#191a2c;--side-muted:#b6b7d0;--brand:#5843b8;--strong:#462eab;--soft:#eeebff;--green:#166047;--green-bg:#e6f5ee;--warm:#90430c;--warm-bg:#fff1dc;--radius:14px;--shadow:0 20px 65px rgba(26,24,58,.14);--sans:Inter,"Segoe UI",system-ui,sans-serif;--mono:"SFMono-Regular",Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box}html{min-height:100%}body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.45}button,input,select,textarea{font:inherit}button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent }a{color:var(--strong)}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.6}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7358e3;outline-offset:3px}button svg,a svg{height:1.1rem;width:1.1rem;flex-shrink:0}svg.icon{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle} .hidden,[hidden]{display:none!important}p,h1,h2,h3{margin:0}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;border:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}.skip{position:fixed;z-index:10;top:.75rem;left:.75rem;background:white;padding:.6rem 1rem;border-radius:8px;transform:translateY(-200%)}.skip:focus{transform:none}
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh;min-height:100dvh}.sidebar{background:var(--side);color:#fff;display:flex;flex-direction:column;min-width:0;padding:1.4rem .85rem 1rem}.brand{display:flex;align-items:center;gap:.7rem;padding:0 .55rem;margin-bottom:2.25rem}.brand-mark{display:grid;place-items:center;color:#eee9ff;background:#3b306b;border-radius:11px;width:2.45rem;height:2.45rem;flex-shrink:0}.brand-mark .icon{width:1.45rem;height:1.45rem}.brand-name{font-weight:750;letter-spacing:-.025em;font-size:1.34rem}.brand-sub{color:var(--side-muted);font-size:.8rem}.side-label{display:flex;justify-content:space-between;gap:.4rem;align-items:center;color:var(--side-muted);font-size:.78rem;letter-spacing:.075em;text-transform:uppercase;margin:1.55rem .55rem .6rem;font-weight:700}.nav-button,.side-bottom-button{color:var(--side-muted);border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:.62rem;min-height:2.7rem;width:100%;border-radius:9px;padding:.5rem .55rem;font-size:.94rem}.nav-button:hover,.side-bottom-button:hover,.side-plus:hover{color:#fff;background:#2e304a}.nav-button[aria-current="page"]{background:#383354;color:#f5f2ff;font-weight:690}.nav-button .icon{color:#bfb0ff}.tree,.tree ul{list-style:none;margin:0;padding:0}.tree ul{padding-left:.7rem;margin-left:.6rem;border-left:1px solid #424462}.tree .nav-button{font-size:.875rem;min-height:2.45rem;overflow-wrap:anywhere}.tree li{margin:.13rem 0}.tree-placeholder{margin:.35rem .55rem;color:var(--side-muted);font-size:.875rem}.icon{width:1.15rem;height:1.15rem}.side-plus{border:0;display:grid;place-items:center;background:transparent;color:#e2dcff;width:2rem;height:2rem;border-radius:7px}.side-bottom{margin-top:auto;padding-top:1.8rem}.user-wrap{display:flex;align-items:center;gap:.6rem;padding:.9rem .5rem .2rem;border-top:1px solid #393b52;margin-top:1rem}.user-info{min-width:0;flex:1}.user-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;font-size:.9rem}.user-role{color:var(--side-muted);font-size:.78rem}.avatar{width:2.1rem;height:2.1rem;display:inline-grid;place-content:center;background:#ece7ff;color:#4b3799;border-radius:50%;font-weight:750;font-size:.82rem;flex-shrink:0}.signout{color:var(--side-muted);border-radius:7px;padding:.35rem;display:grid;place-items:center}.signout:hover{color:white;background:#373850}
+.main{min-width:0}.topbar{display:flex;gap:1rem;align-items:center;min-height:4.15rem;padding:.6rem clamp(1rem,3.5vw,3rem);background:var(--surface);border-bottom:1px solid var(--line)}.breadcrumb{font-size:.91rem;color:var(--minor);min-width:0;overflow-wrap:anywhere}.breadcrumb strong{color:var(--ink);font-weight:670}.top-actions{margin-left:auto;display:flex;gap:.55rem}.mobile-menu{display:none}.content{padding:clamp(1rem,3.6vw,3.1rem);max-width:1400px;margin:auto}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:.9rem;margin-bottom:1.5rem}.hero-actions{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}.hero h1,.intro h1{font-size:clamp(2rem,4.2vw,3.15rem);line-height:1.05;letter-spacing:-.058em;overflow-wrap:anywhere}.hero p,.intro p{color:var(--minor);margin-top:.48rem;max-width:56ch}.caption{font-weight:750;color:var(--strong);font-size:.82rem;margin-bottom:.55rem}.primary,.secondary,.ghost,.icon-button{display:inline-flex;align-items:center;justify-content:center;gap:.42rem;white-space:nowrap;min-height:2.53rem;padding:.55rem .8rem;border-radius:9px;border:1px solid transparent;font-weight:675;text-decoration:none;font-size:.93rem}.primary{background:var(--brand);color:white}.primary:hover{background:var(--strong)}.secondary{background:white;border-color:#deddea;color:var(--ink)}.secondary:hover,.ghost:hover,.icon-button:hover{background:var(--soft);border-color:#e0d9ff}.ghost,.icon-button{color:var(--minor);background:transparent}.icon-button{min-width:2.4rem;padding:.45rem}.icon-button[aria-pressed="true"]{color:var(--strong);background:var(--soft);border-color:#e0d9ff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-bottom:1.3rem}.stat{display:flex;align-items:center;gap:.65rem;padding:.72rem .78rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0}.stat-icon{width:2rem;height:2rem;border-radius:9px;background:#f1effa;color:#55428f;display:grid;place-content:center;flex-shrink:0}.stat[data-style="doing"] .stat-icon{background:var(--warm-bg);color:var(--warm)}.stat[data-style="done"] .stat-icon{background:var(--green-bg);color:var(--green)}.stat strong{display:block;font-size:1.15rem;line-height:1.25}.stat span:last-child{display:block;color:var(--minor);font-size:.84rem}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0}.board-head{padding:.92rem 1rem .82rem;display:flex;justify-content:space-between;gap:.7rem;align-items:center;flex-wrap:wrap}.board-head h2{font-size:1.11rem}.board-count{color:var(--minor);font-size:.86rem;font-weight:500}.filters{display:flex;gap:.45rem;flex-wrap:wrap}.field.compact{width:auto;max-width:100%}.field,.filters input,.filters select{color:var(--ink);background:#fff;border:1px solid #d9d8e7;border-radius:8px;padding:.52rem .6rem;min-height:2.45rem;width:100%;min-width:0}.filters input{width:10rem;max-width:100%}.filters select{width:auto;max-width:100%}
+.task-list{list-style:none;margin:0;padding:0}.task-row{display:grid;grid-template-columns:minmax(12rem,1.55fr) minmax(7.5rem,.85fr) minmax(7rem,.8fr) minmax(5.5rem,.60fr) auto;gap:.75rem;align-items:center;padding:.72rem 1rem;min-width:0;border-top:1px solid var(--line)}.task-header{padding:.46rem 1rem;background:#f8f8fc;color:var(--minor);font-size:.84rem;font-weight:650}.task-title{border:0;background:none;text-align:left;padding:0;color:var(--ink);font-size:.98rem;line-height:1.35;font-weight:730;white-space:normal;overflow-wrap:anywhere}.task-title:hover{color:var(--strong);text-decoration:underline}.task-meta,.task-assignee,.date{color:var(--minor);font-size:.87rem;overflow-wrap:anywhere}.task-assignee{display:flex;align-items:center;gap:.4rem}.task-assignee .avatar{width:1.6rem;height:1.6rem;font-size:.69rem}.task-meta{margin-top:.24rem;display:flex;align-items:center;gap:.36rem;flex-wrap:wrap}.tag{border:0;border-radius:5px;padding:.12rem .32rem;color:#4d3a9a;background:var(--soft);font-size:.75rem;font-weight:630;max-width:100%;overflow-wrap:anywhere}.tag:hover{text-decoration:underline}.status{display:inline-flex;width:max-content;max-width:100%;border-radius:6px;padding:.18rem .4rem;color:#555669;background:#eff0f6;font-size:.78rem;font-weight:690}.status.doing{color:var(--warm);background:var(--warm-bg)}.status.done{color:var(--green);background:var(--green-bg)}.high{color:#9e351e;font-weight:700}.date.past{font-weight:650;color:#a42a25}.empty{text-align:center;padding:2.6rem 1rem 3rem;color:var(--minor)}.empty-mark{display:grid;place-items:center;margin:0 auto .85rem;width:3.15rem;height:3.15rem;color:var(--strong);background:var(--soft);border-radius:13px}.empty-mark .icon{width:1.55rem;height:1.55rem}.empty h3{font-size:1.13rem;color:var(--ink);margin-bottom:.25rem}.empty p{margin:0 auto .95rem;max-width:42ch}.board-footer{display:flex;gap:.5rem;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--minor);font-size:.83rem;margin-top:.75rem}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:1.25rem;background:linear-gradient(142deg,#eeebfd 0%,#f8f8fc 50%,#f5f4fc 100%)}.intro{max-width:460px;width:100%;background:white;border:1px solid #dedbeb;border-radius:22px;padding:clamp(1.1rem,5vw,2.4rem);box-shadow:var(--shadow)}.intro .brand{margin:0 0 1.65rem;padding:0;color:var(--ink)}.intro .brand-mark{background:#5945a6}.intro .brand-sub{color:var(--minor)}.intro h1{font-size:clamp(1.8rem,5vw,2.7rem)}.intro .primary{margin-top:1.15rem}.gate-form{margin-top:.9rem}
+dialog{width:min(100% - 1.4rem,34rem);max-height:90dvh;padding:0;border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:var(--shadow);background:white}dialog::backdrop{background:rgba(24,24,47,.55)}.dialog-box{padding:1.15rem}.dialog-heading{display:flex;justify-content:space-between;align-items:center;gap:.7rem;margin-bottom:.72rem}.dialog-heading h2{font-size:1.35rem;letter-spacing:-.025em}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.72rem;margin-top:.5rem}.form-field{display:grid;gap:.25rem;min-width:0;font-weight:650;font-size:.9rem}.form-field.wide,.form-note{grid-column:1/-1}.form-field textarea{resize:vertical;min-height:5rem}.form-note,.muted{font-size:.875rem;color:var(--minor)}.check{display:flex;align-items:center;gap:.4rem}.check input{width:1rem;height:1rem;accent-color:var(--brand)}.form-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.95rem}.form-error,.banner-error{margin-top:.65rem;background:#fff0ef;color:#902a23;padding:.55rem .66rem;border-radius:8px;font-size:.91rem}.member-list{list-style:none;margin:.85rem 0;padding:0}.member-list li{display:flex;align-items:center;gap:.55rem;border-bottom:1px solid var(--line);padding:.5rem 0}.member-list li div{overflow-wrap:anywhere;min-width:0;flex:1}.invite-code{display:block;font-family:var(--mono);color:var(--strong);background:var(--soft);padding:.7rem;border-radius:8px;font-size:1rem;overflow-wrap:anywhere;margin-top:.55rem}.invite-panel{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.65rem}.mail-panel{border-top:1px solid var(--line);margin-top:.85rem;padding-top:.7rem;display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.notice{position:fixed;z-index:3;right:1rem;bottom:1rem;max-width:min(420px,calc(100% - 2rem));background:#282840;color:white;border:1px solid #565677;padding:.72rem .9rem;border-radius:11px;box-shadow:var(--shadow);font-size:.94rem}.status-loading{padding:1.3rem;color:var(--minor)}
+@media(max-width:1050px){.shell{grid-template-columns:220px minmax(0,1fr)}.task-row{grid-template-columns:minmax(9rem,1.35fr) minmax(6rem,.75fr) minmax(6rem,.75fr) minmax(4.3rem,.6fr) auto;gap:.48rem}.stat{padding:.58rem}.stat-icon{display:none}}
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}.sidebar{display:none}.sidebar[data-open="true"]{display:flex;position:absolute;z-index:2;inset:4.15rem auto auto 0;width:min(300px,88vw);box-shadow:var(--shadow);min-height:calc(100dvh - 4.15rem)}.sidebar .brand{margin-bottom:1rem}.mobile-menu{display:inline-flex}.topbar{padding:.55rem .8rem;gap:.45rem}.top-actions .action-label{display:none}.content{padding:1rem .8rem}.stats{gap:.45rem}.stat{padding:.4rem .48rem}.stat span:last-child{font-size:.73rem}.hero{align-items:flex-start}.hero .primary{padding:.48rem .6rem}.task-row{grid-template-columns:minmax(0,1fr) auto;gap:.37rem .55rem;padding:.65rem .75rem}.task-header{display:none}.task-desc{grid-column:1/2;grid-row:1}.task-status{grid-column:2/3;grid-row:1;justify-self:end}.task-assignee{grid-column:1/2;grid-row:2}.date{grid-column:1/2;grid-row:3}.task-control{grid-column:2/3;grid-row:2/4;justify-self:end}.board-head{padding:.7rem .75rem}.filters{width:100%}.filters input{width:100%;flex:1 1 100%}.filters select{flex:1 1 auto}}
+@media(max-width:405px){.hero{flex-direction:column;gap:.65rem}.hero .primary{min-height:2.4rem}.form-grid{grid-template-columns:minmax(0,1fr)}.stat span:last-child{white-space:normal}.board-footer{gap:.3rem}}
+@media(prefers-reduced-motion:no-preference){.primary,.secondary,.ghost,.nav-button,.icon-button{transition:color .1s,border-color .1s,background-color .1s}}
+.gap-top{margin-top:.65rem}.readable-description{white-space:pre-wrap;margin:.5rem 0;overflow-wrap:anywhere}.gate-actions,.backup-actions{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin-top:.8rem}.gate .gate-actions .primary{margin-top:0}.vault-note{padding:.65rem .75rem;margin-top:.8rem;background:var(--soft);color:#473583;border-radius:8px;font-size:.88rem}.split-note{border-top:1px solid var(--line);padding-top:.7rem;margin-top:.8rem}.backup-list{list-style:none;padding:0;margin:.65rem 0}.backup-list li{display:flex;align-items:center;gap:.55rem;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid var(--line)}.backup-list time{display:block}.backup-status{font-size:.87rem;color:var(--minor)}.member-list .member-select{flex-shrink:0}.member-list .member-meta{min-width:0}.member-list li:has(.label-active){background:#f7f5ff;padding:.5rem .38rem;border-radius:7px}.label-active{color:var(--strong);font-size:.82rem;font-weight:700;flex-shrink:0}.gate-form .form-field input[type=file]{padding:.45rem}.top-actions{gap:.4rem}.top-actions .secondary{min-width:2.4rem}
+@media(max-width:760px){.top-actions .action-label{display:none}.top-actions .secondary,.top-actions .icon-button{padding:.45rem;min-width:2.2rem;min-height:2.4rem}.member-list .member-select{padding:.35rem .45rem;font-size:.8rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<div id="app"><main id="main" tabindex="-1" class="gate"><div class="intro"><p class="status-loading">Загружаем рабочее пространство…</p></div></main></div>
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script>
+/* Kontur encrypted local JSON vault. No network, external dependencies or plaintext persistence. */
+(() => {
+  'use strict';
+
+  const DB_NAME = 'kontur-encrypted-vault-v1';
+  const FORMAT = 'kontur-local-vault';
+  const ITERATIONS = 600000;
+  const MAX_PLAIN = 1024 * 1024;
+  const MAX_ENVELOPE = Math.ceil((MAX_PLAIN + 16) / 3) * 4 + 1200;
+  const MAX_BACKUPS = 10;
+  const enc = new TextEncoder();
+  const dec = new TextDecoder('utf-8', {fatal:true});
+  let dbPromise;
+  let session = null;
+  let epoch = 0;
+  let appValidator = null;
+
+  class VaultError extends Error {
+    constructor(code, message) { super(message); this.name = 'VaultError'; this.code = code; }
+  }
+  const bad = (code, message) => { throw new VaultError(code,message); };
+  const c = () => {
+    if (!globalThis.crypto?.subtle || !globalThis.crypto?.getRandomValues)
+      bad('unavailable','Нужен браузер с Web Crypto. Откройте сайт по HTTPS или через localhost.');
+    return globalThis.crypto;
+  };
+  function openDb(){
+    if (!globalThis.indexedDB) return Promise.reject(new VaultError('unavailable','Браузер не разрешил локальное хранилище IndexedDB.'));
+    if (!dbPromise) dbPromise = new Promise((resolve,reject) => {
+      const req = globalThis.indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+        if (!db.objectStoreNames.contains('backups')) db.createObjectStore('backups',{keyPath:'id'});
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { db.close(); dbPromise = undefined; lock(); };
+        resolve(db);
+      };
+      req.onblocked = () => reject(new VaultError('unavailable','Закройте старые вкладки сайта и повторите.'));
+      req.onerror = () => reject(new VaultError('unavailable','Не удалось открыть IndexedDB.'));
+    }).catch(err => { dbPromise = undefined; throw err; });
+    return dbPromise;
+  }
+  async function lookup(store,key){
+    const db = await openDb();
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction(store,'readonly');
+      const target = tx.objectStore(store);
+      const req = key === undefined ? target.getAll() : target.get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(new VaultError('storage','Не удалось прочитать локальные данные.'));
+    });
+  }
+  const snapshot = () => lookup('state','active');
+  function randomBytes(n){ return c().getRandomValues(new Uint8Array(n)); }
+  function bytesToBase64(bytes) {
+    let raw = '';
+    for (let i=0;i<bytes.length;i+=0x4000) raw += String.fromCharCode(...bytes.subarray(i,i+0x4000));
+    return btoa(raw);
+  }
+  function fromBase64(v,min,max){
+    if (typeof v !== 'string' || v.length > Math.ceil(max/3)*4 || v.length % 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(v))
+      bad('envelope','Некорректные зашифрованные данные.');
+    let raw;
+    try { raw = atob(v); } catch { bad('envelope','Некорректные зашифрованные данные.'); }
+    if (raw.length < min || raw.length > max)
+      bad('envelope','Некорректная длина зашифрованных данных.');
+    const bytes = Uint8Array.from(raw,x=>x.charCodeAt(0));
+    if (bytesToBase64(bytes) !== v) bad('envelope','Неканонические зашифрованные данные.');
+    return bytes;
+  }
+  function exact(obj, keys){
+    return obj !== null && typeof obj === 'object' && !Array.isArray(obj) &&
+      Object.keys(obj).length === keys.length && keys.every(key=>Object.hasOwn(obj,key));
+  }
+  function parseEnvelope(raw){
+    if (typeof raw !== 'string') bad('envelope','Нужен файл зашифрованной копии JSON.');
+    if (raw.length > MAX_ENVELOPE) bad('size','Зашифрованная копия превышает допустимый размер.');
+    let obj;
+    try { obj = JSON.parse(raw); } catch { bad('envelope','Этот файл не является копией Контура.'); }
+    if (!exact(obj,['format','version','kdf','cipher','ciphertext']) || obj.format !== FORMAT || obj.version !== 1 ||
+        !exact(obj.kdf,['name','hash','iterations','salt']) || obj.kdf.name !== 'PBKDF2' ||
+        obj.kdf.hash !== 'SHA-256' || obj.kdf.iterations !== ITERATIONS ||
+        !exact(obj.cipher,['name','iv']) || obj.cipher.name !== 'AES-256-GCM')
+      bad('envelope','Неподдерживаемая версия или формат зашифрованной копии.');
+    return {
+      obj,salt:fromBase64(obj.kdf.salt,16,16),iv:fromBase64(obj.cipher.iv,12,12),
+      ciphertext:fromBase64(obj.ciphertext,18,MAX_PLAIN+16)
+    };
+  }
+  function validateValue(value){
+    if (!value || typeof value !== 'object' || Array.isArray(value) || ![Object.prototype,null].includes(Object.getPrototypeOf(value))) {
+      bad('schema','Хранилище должно содержать объект JSON.');
+    }
+    const path = new Set();
+    let nodes = 0;
+    function walk(v, depth) {
+      if (++nodes > 100000 || depth > 64) bad('size','Слишком сложная структура JSON.');
+      if (v === null || typeof v === 'string' || typeof v === 'boolean' || typeof v === 'number' && Number.isFinite(v)) return;
+      if (!v || typeof v !== 'object' || (!Array.isArray(v) && ![Object.prototype,null].includes(Object.getPrototypeOf(v))) || path.has(v))
+        bad('schema','Допустимы только обычные данные JSON.');
+      path.add(v);
+      if (Array.isArray(v)) {
+        for (const item of v) walk(item,depth+1);
+      } else {
+        for (const k of Object.keys(v)) {
+          if (['__proto__','constructor','prototype'].includes(k)) bad('schema','Недопустимое имя поля в JSON.');
+          const prop = Object.getOwnPropertyDescriptor(v,k);
+          if (!prop || !Object.hasOwn(prop,'value')) bad('schema','Допустимы только обычные данные JSON.');
+          walk(prop.value,depth+1);
+        }
+      }
+      path.delete(v);
+    }
+    walk(value,0);
+    return value;
+  }
+  function setValidator(fn){
+    if (fn !== null && typeof fn !== 'function') bad('schema','Некорректная проверка структуры.');
+    appValidator = fn;
+  }
+  function validateApp(value){
+    validateValue(value);
+    if (appValidator) {
+      let okay;
+      try { okay = appValidator(value); } catch { okay = false; }
+      if (okay !== true) bad('schema','Структура копии не соответствует доске задач.');
+    }
+    return value;
+  }
+  function encoded(value) {
+    validateApp(value);
+    const bytes = enc.encode(JSON.stringify(value));
+    if (bytes.length > MAX_PLAIN) bad('size','Локальная доска превышает лимит 1 МБ. Уменьшите объём данных.');
+    return bytes;
+  }
+  function newInfo(salt,iv) {
+    return {
+      format:FORMAT,version:1,kdf:{name:'PBKDF2',hash:'SHA-256',iterations:ITERATIONS,salt:bytesToBase64(salt)},
+      cipher:{name:'AES-256-GCM',iv:bytesToBase64(iv)}
+    };
+  }
+  const header = obj => enc.encode(JSON.stringify([
+    obj.format,obj.version,obj.kdf.name,obj.kdf.hash,obj.kdf.iterations,obj.kdf.salt,obj.cipher.name,obj.cipher.iv
+  ]));
+  function validatePass(pass,creating=false){
+    if (typeof pass !== 'string' || !pass || pass.length > 1024)
+      bad('password','Введите пароль.');
+    if (creating && Array.from(pass).length < 10)
+      bad('password','Придумайте пароль не короче 10 символов.');
+  }
+  async function makeKey(pass,salt){
+    validatePass(pass);
+    const keyBytes = enc.encode(pass);
+    try {
+      const material = await c().subtle.importKey('raw',keyBytes,'PBKDF2',false,['deriveKey']);
+      return c().subtle.deriveKey({name:'PBKDF2',salt,iterations:ITERATIONS,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    } finally { keyBytes.fill(0); }
+  }
+  async function seal(bytes,key,salt){
+    const iv = randomBytes(12);
+    const obj = newInfo(salt,iv);
+    const ct = await c().subtle.encrypt({name:'AES-GCM',iv,additionalData:header(obj),tagLength:128},key,bytes);
+    return JSON.stringify({...obj,ciphertext:bytesToBase64(new Uint8Array(ct))});
+  }
+  async function unseal(raw,pass){
+    const parsed = parseEnvelope(raw);
+    const key = await makeKey(pass,parsed.salt);
+    let bytes;
+    try {
+      bytes = new Uint8Array(await c().subtle.decrypt({
+        name:'AES-GCM',iv:parsed.iv,additionalData:header(parsed.obj),tagLength:128
+      },key,parsed.ciphertext));
+    } catch { bad('authentication','Неверный пароль или копия повреждена.'); }
+    let data;
+    try { data = validateApp(JSON.parse(dec.decode(bytes))); }
+    catch (error) {
+      if (error instanceof VaultError) throw error;
+      bad('schema','Внутри копии нет корректного JSON.');
+    } finally { bytes.fill(0); }
+    return {key,salt:parsed.salt,data};
+  }
+  function assertLatest(token) {
+    if (token !== epoch) bad('locked','Хранилище заблокировано. Откройте его снова.');
+  }
+  function hold(){
+    if (!session) bad('locked','Хранилище заблокировано.');
+    return session;
+  }
+  async function transact(expected, envelope, reason, token) {
+    const db = await openDb();
+    assertLatest(token);
+    const recordId = bytesToBase64(randomBytes(16));
+    return new Promise((resolve,reject) => {
+      let intentional;
+      let tx;
+      try { tx = db.transaction(['state','backups'],'readwrite',{durability:'strict'}); }
+      catch (error) {
+        if (!(error instanceof TypeError)) { reject(error); return; }
+        tx = db.transaction(['state','backups'],'readwrite');
+      }
+      const state = tx.objectStore('state'), backups = tx.objectStore('backups');
+      const req = state.get('active');
+      tx.oncomplete = () => resolve(recordId);
+      tx.onabort = () => reject(intentional || new VaultError(
+        tx.error?.name === 'QuotaExceededError' ? 'size' : 'storage',
+        tx.error?.name === 'QuotaExceededError' ? 'На устройстве нет места для сохранения.' : 'Не удалось безопасно сохранить данные.'
+      ));
+      req.onsuccess = () => {
+        const current = req.result;
+        try { assertLatest(token); }
+        catch (error) { intentional=error; tx.abort(); return; }
+        if ((current?.generation || null) !== expected) {
+          intentional = new VaultError('conflict','Данные изменились в другой вкладке. Откройте хранилище заново.');
+          tx.abort();
+          return;
+        }
+        state.put({generation:recordId,envelope},'active');
+        if (!current || !reason) return;
+        const rowsRequest = backups.getAll();
+        rowsRequest.onsuccess = () => {
+          const rows = rowsRequest.result;
+          rows.sort((a,b)=>b.order-a.order || b.id.localeCompare(a.id));
+          const order = Math.max(Date.now(), rows.length ? rows[0].order + 1 : 0);
+          backups.put({id:recordId,order,createdAt:new Date(order).toISOString(),reason,envelope:current.envelope});
+          for (const previous of rows.slice(MAX_BACKUPS-1)) backups.delete(previous.id);
+        };
+      };
+    });
+  }
+  function lock(){
+    ++epoch;
+    session = null;
+  }
+  async function hasVault(){ return Boolean(await snapshot()); }
+  async function create(pass,initialData = {}){
+    validatePass(pass,true);
+    const token = ++epoch;
+    session = null;
+    const before = await snapshot();
+    if (before) bad('exists','Локальное хранилище уже создано.');
+    const payload = encoded(initialData);
+    try {
+      const salt = randomBytes(16);
+      const key = await makeKey(pass,salt);
+      const envelope = await seal(payload,key,salt);
+      const generation = await transact(null,envelope,null,token);
+      assertLatest(token);
+      session = {key,salt,generation,data:JSON.parse(dec.decode(payload))};
+      return structuredClone(session.data);
+    } finally { payload.fill(0); }
+  }
+  async function unlock(pass,envelopeOptional){
+    if (envelopeOptional !== undefined) return restore(envelopeOptional,pass);
+    const token = ++epoch;
+    session = null;
+    const before = await snapshot();
+    if (!before) bad('missing','На этом устройстве ещё нет локального хранилища.');
+    const decoded = await unseal(before.envelope,pass);
+    assertLatest(token);
+    if ((await snapshot())?.generation !== before.generation)
+      bad('conflict','Данные изменились в другой вкладке. Откройте хранилище заново.');
+    assertLatest(token);
+    session = {...decoded,generation:before.generation};
+    return structuredClone(session.data);
+  }
+  async function read(){
+    return structuredClone(hold().data);
+  }
+  async function save(value){
+    const state = hold();
+    const token = epoch;
+    const payload = encoded(value);
+    try {
+      const envelope = await seal(payload,state.key,state.salt);
+      const generation = await transact(state.generation,envelope,'edit',token);
+      assertLatest(token);
+      session = {...state,generation,data:JSON.parse(dec.decode(payload))};
+      return structuredClone(session.data);
+    } finally { payload.fill(0); }
+  }
+  async function exportEnvelope(){
+    const before = await snapshot();
+    if (!before) bad('missing','Нет хранилища для экспорта.');
+    return before.envelope;
+  }
+  async function importWithReason(envelope,pass,reason){
+    const token = ++epoch;
+    const before = await snapshot();
+    const decoded = await unseal(envelope,pass);
+    const generation = await transact(before?.generation || null,envelope,reason,token);
+    assertLatest(token);
+    session = {...decoded,generation};
+    return structuredClone(session.data);
+  }
+  async function restore(envelope,pass){
+    return importWithReason(envelope,pass,'before-import');
+  }
+  async function listBackups(){
+    const rows = await lookup('backups');
+    return rows.sort((a,b)=>b.order-a.order || b.id.localeCompare(a.id)).map(({id,createdAt,reason})=>({id,createdAt,reason}));
+  }
+  async function restoreBackup(id,pass){
+    if (typeof id !== 'string' || !id || id.length > 64) bad('missing','Копия не найдена.');
+    const token = epoch;
+    const row = await lookup('backups',id);
+    assertLatest(token);
+    if (!row) bad('missing','Копия не найдена.');
+    return importWithReason(row.envelope,pass,'before-restore');
+  }
+
+  globalThis.KonturVault = Object.freeze({hasVault,create,unlock,lock,read,save,exportEnvelope,restore,listBackups,restoreBackup,setValidator});
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+const supported=typeof window.showDirectoryPicker==='function';
+let dir=null,last=0,ongoing=null,notice='';
+function event(detail){notice=detail;window.dispatchEvent(new CustomEvent('kontur-folder-backup',{detail}));}
+async function write(force=false){
+ if(!dir||(!force&&Date.now()-last<15*60*1000))return false;
+ if(ongoing) return ongoing;
+ ongoing=(async()=>{
+  try{
+   if(typeof dir.queryPermission==='function'&&await dir.queryPermission({mode:'readwrite'})!=='granted'){
+    event('Папка копий недоступна. Выберите её заново.');return false;
+   }
+   const text=await window.KonturVault.exportEnvelope();
+   const label=new Date().toISOString().replace(/[:.]/g,'-');
+   const file=await dir.getFileHandle('kontur-backup-'+label+'.json',{create:true});
+   const w=await file.createWritable();
+   try {await w.write(text);await w.close();}
+   catch(e){try{await w.abort()}catch{}throw e}
+   last=Date.now();event('Зашифрованная копия записана в выбранную папку.');return true;
+  }catch{event('Не удалось записать копию в папку. Встроенные копии сохранены; скачайте файл вручную.');return false;}
+ })();
+ try{return await ongoing;}finally{ongoing=null;}
+}
+window.KonturFolderBackup={
+ supported,
+ get status(){return notice;},
+ async choose(){if(!supported)throw Error('Выбор папки доступен в поддерживаемых версиях Chrome и Edge.');
+  try{dir=await window.showDirectoryPicker({mode:'readwrite',id:'kontur-encrypted-backups'});}catch(e){if(e.name==='AbortError')return false;throw e;}
+  return await write(true);
+ },
+ record:()=>write(false)
+};
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+const V=()=>window.KonturVault;
+const ME='kontur-local/1';
+const stateDefaults=()=>({schema:ME,users:[],sections:[],tasks:[],activeId:null,rev:0});
+let queue=Promise.resolve();
+const id=()=>crypto.randomUUID();
+const now=()=>new Date().toISOString();
+const error=(msg)=>{throw Error(msg)};
+const own=(o,k)=>Object.hasOwn(o,k);
+const exists=(arr,key)=>arr.some(item=>item.id===key);
+const clean=(input,label,max,empty=false)=>{
+ if(typeof input!=='string') {if(empty&&input==null)return '';error(label+': нужен текст.');}
+ const r=input.trim();if((!empty&&!r)||r.length>max||/[^\S\r\n]*[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u.test(r))error(label+': проверьте длину.');
+ return r;
+};
+function reference(a,collection,label){if(a==null||a==='')return null;if(typeof a!=='string'||!exists(collection,a))error(label+': запись не найдена.');return a}
+function profile(p,role){
+ const name=clean(p.name,'Имя',70),email=clean(p.email,'Почта',254).toLowerCase();
+ if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(email))error('Укажите действительный адрес почты.');
+ return {name,email,id:id(),role,createdAt:now()};
+}
+function tree(items){
+ const seenNames=new Set(), map=new Map(items.map(o=>[o.id,o]));
+ for(const s of items){
+  const key=JSON.stringify([s.parentId,s.name.toLocaleLowerCase('ru')]);if(seenNames.has(key))error('В этом разделе уже есть такое название.');seenNames.add(key);
+  let p=s, depth=0, visited=new Set();
+  while(p){if(visited.has(p.id))error('Нельзя вложить раздел в себя или в его подраздел.');visited.add(p.id);if(++depth>8)error('Максимум восемь уровней разделов.');if(p.parentId!==null&&!map.has(p.parentId))error('Родительский раздел не найден.');p=p.parentId===null?null:map.get(p.parentId);}
+ }
+}
+function validate(data){
+ if(!data||typeof data!=='object'||Array.isArray(data))error('Неверный формат данных Контура.');
+ if(Object.keys(data).length===0)return true;
+ if(data.schema!==ME||!Number.isSafeInteger(data.rev)||data.rev<0||!Array.isArray(data.users)||!Array.isArray(data.sections)||!Array.isArray(data.tasks)||data.users.length>150||data.sections.length>250||data.tasks.length>1800)error('Резервная копия создана не этой версией Контура.');
+ const validId=s=>typeof s==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(s);
+ const lists=[data.users,data.sections,data.tasks];
+ for(const list of lists){if(list.some(x=>!x||typeof x!=='object'||!validId(x.id))||new Set(list.map(o=>o.id)).size!==list.length)error('Некорректные записи в копии.');}
+ for(const u of data.users){ if(!['owner','member'].includes(u.role)||typeof u.name!=='string'||typeof u.email!=='string'||u.name.length>70||u.email.length>254)error('Некорректный профиль в копии.');}
+ if(data.users.length&&(!exists(data.users,data.activeId)||data.users.filter(u=>u.role==='owner').length!==1))error('Некорректное состояние профилей.');
+ for(const s of data.sections){if(typeof s.name!=='string'||s.name.length>100||(s.parentId!==null&&!exists(data.sections,s.parentId)))error('Некорректный раздел в копии.');}
+ tree(data.sections);
+ for(const t of data.tasks){
+  if(typeof t.title!=='string'||typeof t.description!=='string'||t.title.length>180||t.description.length>3500||!Array.isArray(t.tags)||t.tags.length>12||t.tags.some(v=>typeof v!=='string'||v.length>35)||!['todo','doing','done'].includes(t.status)||!['low','normal','high'].includes(t.priority)||typeof t.pinned!=='boolean'||!exists(data.users,t.createdBy)||(t.assigneeId!==null&&!exists(data.users,t.assigneeId))||(t.sectionId!==null&&!exists(data.sections,t.sectionId)))error('Некорректная задача в копии.');
+ }
+ return true;
+}
+function task(p,d,old){
+ const t={...old};
+ const f=(k,fn)=>{if(!old||own(p,k))t[k]=fn(p[k]);};
+ f('title',x=>clean(x,'Название задачи',180)); f('description',x=>clean(x,'Описание',3500,true));
+ f('sectionId',x=>reference(x,d.sections,'Раздел'));f('assigneeId',x=>reference(x,d.users,'Исполнитель'));
+ f('tags',x=>{x=x??[];if(!Array.isArray(x)||x.length>12)error('Не больше 12 тегов.');const a=new Map();for(const z of x){const v=clean(z,'Тег',35);const k=v.toLocaleLowerCase('ru');if(!a.has(k))a.set(k,v);}return [...a.values()]});
+ f('status',x=>{x=x??'todo';if(!['todo','doing','done'].includes(x))error('Неверный статус.');return x});
+ f('priority',x=>{x=x??'normal';if(!['low','normal','high'].includes(x))error('Неверный приоритет.');return x});
+ f('pinned',x=>Boolean(x));f('dueDate',x=>{if(!x)return null;if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||!Number.isFinite(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x)error('Неверный срок.');return x});
+ return t;
+}
+function exposed(d){const me=d.users.find(u=>u.id===d.activeId)??null;return {me,identity:null,needsBootstrap:!d.users.length,sections:d.sections,tasks:d.tasks,users:d.users,mailConfigured:false,invites:[]};}
+async function run(path,method,p){
+ const raw=await V().read();validate(raw);
+ const d=Object.keys(raw).length?structuredClone(raw):stateDefaults();
+ const me=exposed(d).me;
+ if(method==='GET'&&path==='/api/state')return exposed(d);
+ if(path==='/api/join'&&method==='POST'){
+  if(d.users.length)error('Первый профиль уже создан.');const u=profile(p,'owner');d.users.push(u);d.activeId=u.id;
+ }else{
+  if(!me)error('Сначала создайте профиль.');
+  if(path==='/api/profiles'&&method==='POST'){
+   if(d.users.length>=150)error('Достигнут лимит профилей.');
+   const u=profile(p,'member');
+   if(d.users.some(o=>o.email===u.email))error('Этот адрес уже используется.');
+   d.users.push(u);
+  }else if(path==='/api/switch'&&method==='POST'){
+   d.activeId=reference(p.id,d.users,'Профиль');
+   if(!d.activeId)error('Профиль не выбран.');
+  }else if(path==='/api/sections'&&method==='POST'){
+   if(d.sections.length>=250)error('Достигнут лимит разделов.');
+   d.sections.push({id:id(),name:clean(p.name,'Раздел',100),parentId:reference(p.parentId,d.sections,'Родитель')});tree(d.sections);
+  }else if(path==='/api/tasks'&&method==='POST'){
+   if(d.tasks.length>=1800)error('Достигнут лимит задач.');
+   d.tasks.push({...task(p,d,null),id:id(),createdBy:me.id,createdAt:now(),updatedAt:now()});
+  }else{
+   const part=/^\/api\/(sections|tasks)\/([0-9a-f-]+)$/.exec(path);
+   if(!part||!['PATCH','DELETE'].includes(method))error('Действие недоступно без сервера.');
+   const arr=d[part[1]],i=arr.findIndex(o=>o.id===part[2]),old=arr[i];
+   if(i<0)error('Запись не найдена.');
+   if(part[1]==='sections'){
+    if(method==='DELETE'){if(d.sections.some(o=>o.parentId===old.id)||d.tasks.some(o=>o.sectionId===old.id))error('Можно удалить только пустой раздел.');arr.splice(i,1);}
+    else arr[i]={...old,...(own(p,'name')?{name:clean(p.name,'Раздел',100)}:{}),...(own(p,'parentId')?{parentId:reference(p.parentId,d.sections,'Родитель')}: {})};
+    tree(d.sections);
+   }else if(method==='DELETE')arr.splice(i,1);
+   else arr[i]={...task(p,d,old),updatedAt:now()};
+  }
+ }
+ d.rev++;validate(d);await V().save(d);void window.KonturFolderBackup?.record();
+ return exposed(d);
+}
+if(typeof V()?.setValidator==='function') V().setValidator(validate);
+window.KonturAPI=(path,method='GET',data={})=>{const job=queue.then(()=>run(path,method,data??{}));queue=job.catch(()=>{});return job;};
+})();
+
+</script>
+<script>
+"use strict";
+const q=(s,n=document)=>n.querySelector(s);
+const root=q("#app"), modal=q("#dialog"), notice=q("#notice");
+const paths={
+logo:'<path d="M8 4H5a1 1 0 0 0-1 1v3m-1 4h5m8-8h3a1 1 0 0 1 1 1v3m1 4h-5M8 20H5a1 1 0 0 1-1-1v-3m12 4h3a1 1 0 0 0 1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+home:'<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>',
+user:'<circle cx="12" cy="7.5" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/>',
+team:'<path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m18 0v-2a4 4 0 0 0-3-3.87M15 5a3 3 0 0 1 0 6"/><circle cx="9.5" cy="8" r="3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+folder:'<path d="M3 5h6l2 3h10v11H3z"/>',
+download:'<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>',
+logout:'<path d="M10 5H5v14h5m4-12 5 5-5 5m-5-5h10"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>',
+circle:'<circle cx="12" cy="12" r="8"/>',
+clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2 2"/>',
+check:'<circle cx="12" cy="12" r="8"/><path d="m8 12 2.5 2.5L16 9"/>',
+pin:'<path d="m14 3 7 7-3 1-2 4-1 2-3-3-6 6m6-6-3-3 2-1 4-2 1-3"/>',
+close:'<path d="m6 6 12 12M18 6 6 18"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+refresh:'<path d="M20 8a8 8 0 1 0 0 8m0-12v4h-4"/>',
+lock:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/>',
+archive:'<rect x="4" y="3.5" width="16" height="4" rx="1"/><path d="M5 7.5h14v12H5zM9.5 11.5h5"/>',
+upload:'<path d="M12 16V4m-4 4 4-4 4 4M5 15v5h14v-5"/>'
+};
+function el(tag,attrs,...children){
+ const n=document.createElement(tag);
+ for(const [k,v] of Object.entries(attrs||{})){
+  if(v===false||v==null) continue;
+  if(k.startsWith("on")&&typeof v==="function"){n.addEventListener(k.slice(2),v);}
+  else if(k==="class"){n.className=v;}else if(k==="value"){n.value=v;}else if(k==="checked"){n.checked=v;}else{n.setAttribute(k,v===true?"":String(v));}
+ }
+ for(const c of children.flat(Infinity)){if(c!=null&&c!==false)n.append(c instanceof Node?c:document.createTextNode(String(c)));}
+ return n;
+}
+function put(parent,...children){parent.append(...children.filter(c=>c!=null&&c!==false));}
+function icon(name){
+ const n=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ n.setAttribute("viewBox","0 0 24 24");n.setAttribute("aria-hidden","true");n.setAttribute("class","icon");n.innerHTML=paths[name]||"";return n;
+}
+function btn(label,fn,kind="secondary",sym=null,attrs={}){return el("button",{type:"button",class:kind,onclick:fn,...attrs},sym?icon(sym):null,label);}
+function logo(){return el("div",{class:"brand"},el("span",{class:"brand-mark"},icon("logo")),el("div",{},el("div",{class:"brand-name"},"Контур"),el("div",{class:"brand-sub"},"Рабочее пространство")));}
+function avatar(name){const letters=String(name||"").trim().split(/\s+/u).slice(0,2).map(x=>Array.from(x)[0]||"").join("").toLocaleUpperCase("ru");return el("span",{class:"avatar","aria-hidden":"true"},letters||"?");}
+function admin(){return ["owner","admin"].includes(st.me?.role);}
+const statusText={todo:"К работе",doing:"В работе",done:"Готово"};
+const priorityText={normal:"Обычный",high:"Высокий",low:"Низкий"};
+const roleText={owner:"Владелец",admin:"Администратор",member:"Участник"};
+let st={},view={page:"all",section:"",status:"",tag:"",search:"",mobile:false},noticeTimer;
+let unlocked=false, stored=false;
+async function api(path,method="GET",data){return window.KonturAPI(path,method,data);}
+function vault(){
+ const v=globalThis.KonturVault;
+ if(!v)throw Error("Хранилище не загрузилось. Обнови страницу.");
+ return v;
+}
+function showNotice(s){clearTimeout(noticeTimer);notice.textContent=s;notice.hidden=false;noticeTimer=setTimeout(()=>notice.hidden=true,4400);}
+function apply(s){if(!s||!("me" in s))throw Error("Не удалось прочитать данные доски. Обнови страницу.");st=s;render();}
+function err(box,error){box.textContent=error.message||"Ошибка. Повтори попытку.";box.hidden=false;}
+function withForm(form,fn,errorBox){form.addEventListener("submit",async ev=>{ev.preventDefault();const submit=q('button[type="submit"]',form);submit.disabled=true;errorBox.hidden=true;try{await fn(new FormData(form));}catch(error){err(errorBox,error);}finally{submit.disabled=false;}});}
+function select(name,rows,value=""){const n=el("select",{name,class:"field"});for(const [v,t] of rows)n.append(el("option",{value:v},t));n.value=value;return n;}
+function label(text,field,wide=false){return el("label",{class:"form-field"+(wide?" wide":"")},el("span",{},text),field);}
+function sections(){return Array.isArray(st.sections)?st.sections:[];}
+function users(){return Array.isArray(st.users)?st.users:[];}
+function tasks(){return Array.isArray(st.tasks)?st.tasks:[];}
+function pathTo(id){const path=[];const seen=new Set();let p=sections().find(s=>s.id===id);while(p&&!seen.has(p.id)){seen.add(p.id);path.unshift(p);p=sections().find(s=>s.id===p.parentId);}return path;}
+function sectionOptions(){const s=[["","Без раздела"]];for(const it of sections()){const p=pathTo(it.id);s.push([it.id, p.map(x=>x.name).join(" / ")]);}return s;}
+function openDialog(title,make){
+ const heading=el("h2",{id:"dialog-title"},title), close=btn("",()=>modal.close(),"icon-button","close",{"aria-label":"Закрыть"});
+ modal.replaceChildren(el("section",{class:"dialog-box"},el("header",{class:"dialog-heading"},heading,close),make()));
+ if(!modal.open)modal.showModal();else close.focus();
+}
+function go(page,section=""){view.page=page;view.section=section;view.search="";view.tag="";view.status="";view.mobile=false;render();q("#page-title")?.focus();}
+function gate(){
+ const intro=el("section",{class:"intro"},logo());
+ const main=el("main",{id:"main",class:"gate",tabindex:"-1"},intro);
+ const form=el("form",{class:"gate-form"});
+ const e=el("div",{class:"form-error",role:"alert",hidden:true});
+ if(!unlocked){
+  const pass=el("input",{class:"field",name:"pass",type:"password",required:true,minlength:stored?1:10,maxlength:1000,autocomplete:stored?"current-password":"new-password",autofocus:true});
+  const repeat=stored?null:label("Повтори пароль",el("input",{class:"field",name:"repeat",type:"password",required:true,minlength:10,maxlength:1000,autocomplete:"new-password"}),true);
+  put(form,el("div",{class:"form-grid"},label("Пароль хранилища",pass,true),repeat),
+   stored?null:el("p",{class:"muted gap-top"},"Не меньше 10 символов. Запиши пароль отдельно: без него данные не восстановить."),
+   e,el("button",{class:"primary",type:"submit"},stored?"Разблокировать":"Создать хранилище"));
+  withForm(form,async d=>{
+    const pass=String(d.get("pass")||"");
+    if(!stored&&pass!==d.get("repeat"))throw Error("Пароли не совпадают.");
+    if(stored)await vault().unlock(pass);else{await vault().create(pass);stored=true;}
+    form.reset();
+    try{await loadBoard();}catch(error){vault().lock();unlocked=false;gate();showNotice(error.message);}
+  },e);
+  intro.append(el("p",{class:"caption"},"ЛОКАЛЬНАЯ ДОСКА"),
+   el("h1",{},stored?"Хранилище закрыто":"Задачи под паролем"),
+   el("p",{},stored?"Введи пароль, чтобы открыть доску. Данные хранятся в этом браузере.":"Создай зашифрованное хранилище для задач, разделов и профилей. Не нужен отдельный аккаунт. Рабочие данные остаются в этом браузере."),
+   form,el("div",{class:"gate-actions"},btn("Импорт копии",importDialog,"secondary","upload"),stored?btn("Скачать копию",downloadVault,"secondary","download"):null),
+   el("p",{class:"vault-note"},"Очистка данных браузера может стереть хранилище. Храни скачанные копии отдельно от браузера."));
+  root.replaceChildren(main);return;
+ }
+ form.append(el("div",{class:"form-grid"},
+   label("Имя профиля",el("input",{class:"field",name:"name",type:"text",required:true,maxlength:80,autocomplete:"name",autofocus:true}),true),
+   label("Email для черновиков Gmail",el("input",{class:"field",name:"email",type:"email",maxlength:254,autocomplete:"email",placeholder:"name@gmail.com"}),true)),e,
+   el("button",{class:"primary",type:"submit"},"Создать профиль"));
+ withForm(form,async d=>{apply(await api("/api/join","POST",{name:String(d.get("name")||"").trim(),email:String(d.get("email")||"").trim()}));},e);
+ intro.append(el("p",{class:"caption"},"ПЕРВЫЙ ПРОФИЛЬ"),el("h1",{},"Настройка Контура"),el("p",{},"Профиль нужен, чтобы назначать задачи и фильтровать их по ответственному. Он не защищён отдельным паролем."),form,
+   el("div",{class:"gate-actions"},btn("Резервные копии",backupDialog,"secondary","archive"),btn("Заблокировать",lockBoard,"secondary","lock")));
+ root.replaceChildren(main);
+}
+async function loadBoard(){const state=await api("/api/state");unlocked=true;apply(state);}
+function lockBoard(){
+ vault().lock();unlocked=false;st={};
+ if(modal.open)modal.close();modal.replaceChildren();
+ view={page:"all",section:"",status:"",tag:"",search:"",mobile:false};
+ gate();showNotice("Хранилище заблокировано.");
+}
+async function downloadVault(){
+ try{
+  const envelope=await vault().exportEnvelope();
+  if(typeof envelope!=="string"||!envelope.length)throw Error("Зашифрованная копия пока недоступна.");
+  const url=URL.createObjectURL(new Blob([envelope],{type:"application/json"}));
+  const a=el("a",{href:url,download:"kontur-backup-"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".json",hidden:true});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  showNotice("Зашифрованная копия подготовлена к скачиванию.");
+ }catch(error){showNotice(error.message);}
+}
+function importDialog(){
+ openDialog("Импорт зашифрованной копии",()=>{
+  const f=el("form"),qerr=el("p",{class:"form-error",role:"alert",hidden:true});
+  put(f,el("p",{class:"muted"},stored?"Копия заменит текущую доску. Перед заменой текущая версия попадёт в локальную историю.":"Выбери резервную копию Контура и введи пароль, с которым она была создана."),
+   el("div",{class:"form-grid"},
+    label("Зашифрованный JSON",el("input",{class:"field",type:"file",name:"backup",accept:".json,application/json",required:true,autofocus:true}),true),
+    label("Пароль от копии",el("input",{class:"field",type:"password",name:"pass",required:true,maxlength:1000,autocomplete:"current-password"}),true)),
+   stored?el("label",{class:"check gap-top"},el("input",{type:"checkbox",name:"confirm",required:true}),"Заменить текущую доску"):null,
+   qerr,formActions("Импортировать"));
+  withForm(f,async d=>{
+   const file=d.get("backup");if(!file||!file.size)throw Error("Выбери файл резервной копии.");
+   if(file.size>25*1024*1024)throw Error("Файл слишком большой для локального восстановления.");
+   await vault().restore(await file.text(),String(d.get("pass")||""));
+   stored=true; f.reset();modal.close();modal.replaceChildren(); goAfterRestore();
+  },qerr);
+  return f;
+ });
+}
+async function goAfterRestore(){
+ view={page:"all",section:"",status:"",tag:"",search:"",mobile:false};
+ try{await loadBoard();showNotice("Зашифрованная копия восстановлена.");}
+ catch(error){vault().lock();unlocked=false;gate();showNotice(error.message);}
+}
+function backupDate(s){const d=new Date(s);return Number.isNaN(d.valueOf())?"Дата неизвестна":new Intl.DateTimeFormat("ru",{dateStyle:"medium",timeStyle:"short"}).format(d);}
+function restoreChoice(item){
+ openDialog("Восстановить эту версию?",()=>{
+  const f=el("form"),e=el("div",{class:"form-error",role:"alert",hidden:true});
+  f.append(el("p",{class:"muted"},"Копия от "+backupDate(item.createdAt)+" заменит текущую доску. Текущая версия останется в истории."),
+    el("div",{class:"form-grid"},label("Пароль от этой версии",el("input",{class:"field",name:"pass",type:"password",required:true,maxlength:1000,autocomplete:"current-password",autofocus:true}),true)),
+    e,formActions("Восстановить"));
+  withForm(f,async d=>{
+   await vault().restoreBackup(item.id,String(d.get("pass")||""));
+   f.reset();modal.close();modal.replaceChildren();goAfterRestore();
+  },e);
+  return f;
+ });
+}
+function backupDialog(){
+ openDialog("Резервные копии",()=>{
+  const body=el("section");const holder=el("div",{class:"backup-status","aria-live":"polite"},"Загружаем историю…");
+  const reasons={edit:"Перед изменением", "before-import":"Перед импортом", "before-restore":"Перед восстановлением"};
+  const folderMsg=el("p",{class:"muted gap-top","aria-live":"polite",hidden:true});
+  const folderButton=window.KonturFolderBackup?.supported?btn("Папка для автокопий",async ev=>{
+   const button=ev.currentTarget;button.disabled=true;
+   try{
+    const answer=await window.KonturFolderBackup.choose();
+    if(answer!==false){folderMsg.hidden=false;folderMsg.textContent="Папка выбрана. Автокопии сохраняются, пока доска открыта.";}
+   }catch(e){if(e.name!=="AbortError"){folderMsg.hidden=false;folderMsg.textContent=e.message||"Не удалось выбрать папку.";}}
+   finally{button.disabled=false;}
+  },"secondary","folder"):null;
+  body.append(el("p",{class:"muted"},"Скачанная копия зашифрована. Для открытия нужен пароль от этой версии."),
+    el("div",{class:"backup-actions"},btn("Скачать зашифрованный JSON",downloadVault,"primary","download"),btn("Импортировать копию",importDialog,"secondary","upload"),folderButton),folderMsg,
+    el("p",{class:"vault-note"},"История ниже остаётся в этом браузере. Сохраняй внешние копии на другом диске или в выбранном хранилище."),
+    el("div",{class:"split-note"},el("h3",{},"История в браузере"),holder));
+  vault().listBackups().then(list=>{
+    if(!list.length){holder.textContent="Предыдущих версий пока нет.";return;}
+    const items=el("ul",{class:"backup-list"});
+    for(const x of list)items.append(el("li",{},el("div",{},el("time",{datetime:String(x.createdAt||"")},backupDate(x.createdAt)),el("span",{class:"muted"},reasons[x.reason]||"Зашифрованная копия")),btn("Восстановить",()=>restoreChoice(x),"secondary","refresh")));
+    holder.replaceChildren(items);
+  }).catch(error=>{holder.textContent=error.message;});
+  return body;
+ });
+}
+function branch(parent,seen=new Set()){
+ const results=sections().filter(s=>(s.parentId||"")===(parent||"")&&!seen.has(s.id));
+ if(!results.length)return null;
+ const list=el("ul",{class:parent?"":"tree"});
+ for(const it of results){const z=new Set(seen);z.add(it.id);const current=view.page==="section"&&view.section===it.id;
+ list.append(el("li",{},btn(it.name,()=>go("section",it.id),"nav-button","folder",{"aria-current":current?"page":null}),branch(it.id,z)));}
+ return list;
+}
+function shell(){
+ const side=el("aside",{class:"sidebar",id:"side","data-open":String(view.mobile)},logo());
+ const nav=el("nav",{"aria-label":"Разделы рабочей области"});
+ nav.append(btn("Все задачи",()=>go("all"),"nav-button","home",{"aria-current":view.page==="all"?"page":null}),
+ btn("Мои задачи",()=>go("mine"),"nav-button","user",{"aria-current":view.page==="mine"?"page":null}),
+ el("div",{class:"side-label"},el("span",{},"Разделы"),btn("",()=>sectionDialog(),"side-plus","plus",{"aria-label":"Добавить раздел"})),
+ branch(null)||el("p",{class:"tree-placeholder"},"Новых разделов пока нет."));
+ side.append(nav,el("div",{class:"side-bottom"},
+ btn("Команда",teamDialog,"side-bottom-button","team"),
+ btn("Резервные копии",backupDialog,"side-bottom-button","archive"),
+ el("div",{class:"user-wrap"},avatar(st.me.name),el("div",{class:"user-info"},el("div",{class:"user-name",title:st.me.name},st.me.name),el("div",{class:"user-role"},roleText[st.me.role]||"Участник")),
+ btn("",lockBoard,"icon-button signout","lock",{"aria-label":"Заблокировать хранилище",title:"Заблокировать"}))));
+ const path=pathTo(view.section),title=view.page==="mine"?"Мои задачи":view.page==="section"?(path.at(-1)?.name||"Раздел"):"Все задачи";
+ const mobile=btn("",()=>{
+  view.mobile=!view.mobile;side.dataset.open=String(view.mobile);mobile.setAttribute("aria-expanded",String(view.mobile));
+ },"icon-button mobile-menu","menu",{"aria-label":"Разделы и меню","aria-controls":"side","aria-expanded":String(view.mobile)});
+ const top=el("div",{class:"topbar"},mobile,el("div",{class:"breadcrumb"},el("span",{},"Контур / "),el("strong",{},view.page==="section"?path.map(x=>x.name).join(" / "):title)),
+ el("div",{class:"top-actions"},
+ el("button",{type:"button",class:"secondary",onclick:teamDialog,"aria-label":"Команда"},icon("team"),el("span",{class:"action-label"},"Команда")),
+ el("button",{type:"button",class:"secondary",onclick:backupDialog,"aria-label":"Резервные копии"},icon("archive"),el("span",{class:"action-label"},"Резервные копии")),
+ btn("",lockBoard,"icon-button","lock",{"aria-label":"Заблокировать хранилище",title:"Заблокировать"})));
+ const sub=view.page==="mine"?"Задачи, закреплённые за тобой.":view.page==="section"?"Задачи этого раздела и его подразделов.":"Задачи, теги и ответственные в одном рабочем пространстве.";
+ const hero=el("header",{class:"hero"},el("div",{},el("p",{class:"caption"},"РАБОЧАЯ ОБЛАСТЬ"),el("h1",{id:"page-title",tabindex:"-1"},title),el("p",{},sub)),el("div",{class:"hero-actions"},view.page==="section"&&admin()&&path.length?btn("Настроить раздел",()=>sectionDialog(path.at(-1)),"secondary","folder"):null,btn("Новая задача",()=>taskDialog(),"primary","plus")));
+ const scoped=scopeTasks();
+ const stats=el("div",{class:"stats","aria-label":"Статистика задач"},
+  [["Всего",scoped.length,"list","all"],...Object.entries(statusText).map(([k,name])=>[name,scoped.filter(t=>t.status===k).length,k==="todo"?"circle":k==="doing"?"clock":"check",k])]
+  .map(([name,n,ic,s])=>el("div",{class:"stat","data-style":s},el("span",{class:"stat-icon"},icon(ic)),el("div",{},el("strong",{},n),el("span",{},name)))));
+ const body=el("div",{id:"board-body"});
+ const count=el("span",{class:"board-count",id:"board-count","aria-live":"polite"});
+ const search=el("input",{type:"search",placeholder:"Поиск задач",value:view.search,"aria-label":"Поиск задач"});
+ const statuses=select("status",[["","Все статусы"],...Object.entries(statusText)],view.status);
+ statuses.setAttribute("aria-label","Фильтр по статусу");
+ const tags=Array.from(new Set(scoped.flatMap(t=>Array.isArray(t.tags)?t.tags:[]))).sort((a,b)=>String(a).localeCompare(String(b),"ru"));
+ if(view.tag&&!tags.includes(view.tag))view.tag="";
+ const tagList=select("tag",[["","Все теги"],...tags.map(t=>[t,t])],view.tag);tagList.setAttribute("aria-label","Фильтр по тегу");
+ search.addEventListener("input",()=>{view.search=search.value;drawRows(body,count,tagList);});
+ statuses.addEventListener("change",()=>{view.status=statuses.value;drawRows(body,count,tagList);});
+ tagList.addEventListener("change",()=>{view.tag=tagList.value;drawRows(body,count,tagList);});
+ const board=el("section",{class:"board","aria-labelledby":"board-title"},
+ el("div",{class:"board-head"},el("h2",{id:"board-title"},"Задачи ",count),el("div",{class:"filters"},search,statuses,tagList)),body);
+ const main=el("main",{class:"main",id:"main",tabindex:"-1"},top,el("div",{class:"content"},hero,stats,board,
+ el("div",{class:"board-footer"},el("span",{},"Данные зашифрованы и хранятся в этом браузере."),el("span",{},"Между устройствами не синхронизируются."))));
+ root.replaceChildren(el("div",{class:"shell"},side,main));drawRows(body,count,tagList);
+}
+function scopeTasks(){
+ if(view.page==="mine")return tasks().filter(t=>t.assigneeId===st.me.id);
+ if(view.page==="section"){const ids=new Set([view.section]);let changed=true;while(changed){changed=false;for(const s of sections())if(ids.has(s.parentId)&&!ids.has(s.id)){ids.add(s.id);changed=true;}}return tasks().filter(t=>ids.has(t.sectionId));}
+ return tasks();
+}
+function dt(iso){if(!iso)return "";const d=new Date(String(iso).slice(0,10)+"T12:00:00");return isNaN(d)?"":new Intl.DateTimeFormat("ru",{day:"numeric",month:"short",year:"numeric"}).format(d);}
+function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function drawRows(body,count,tagList){
+ const needle=view.search.trim().toLocaleLowerCase("ru"),scoped=scopeTasks();
+ const hits=scoped.filter(t=>(!view.status||t.status===view.status)&&(!view.tag||t.tags?.includes(view.tag))&&(!needle||[t.title,t.description,...(t.tags||[])].join(" ").toLocaleLowerCase("ru").includes(needle)))
+ .sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned))||String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+ count.textContent="("+hits.length+")";
+ if(!hits.length){
+ const filtering=Boolean(view.status||view.tag||needle);
+ const empty=el("div",{class:"empty"},el("span",{class:"empty-mark"},icon(filtering?"circle":"list")),
+ el("h3",{},filtering?"По этим фильтрам ничего нет":"Задач пока нет"),
+ el("p",{},filtering?"Попробуй уточнить поиск или очистить фильтры.":view.page==="mine"?"Здесь появятся задачи, которые назначат тебе.":"Добавь первую задачу. Её можно назначить участнику и привязать к разделу."),
+ filtering?btn("Сбросить фильтры",()=>{view.status="";view.tag="";view.search="";render();q('input[type="search"]')?.focus();},"secondary"):
+ btn("Добавить задачу",()=>taskDialog(),"secondary","plus"));
+ body.replaceChildren(empty);return;
+ }
+ const list=el("ul",{class:"task-list"});
+ const head=el("div",{class:"task-row task-header","aria-hidden":"true"},"Название","Статус","Ответственный","Срок",el("span",{}));
+ for(const t of hits){
+  const u=users().find(x=>x.id===t.assigneeId),s=sections().find(x=>x.id===t.sectionId);
+  const tagButtons=(Array.isArray(t.tags)?t.tags:[]).map(tag=>btn("#"+tag,()=>{view.tag=view.tag===tag?"":tag;tagList.value=view.tag;drawRows(body,count,tagList);tagList.focus();},"tag"));
+  const title=btn(t.title,()=>taskDialog(t),"task-title");
+  const pin=btn("",async ev=>{const b=ev.currentTarget;b.disabled=true;try{apply(await api("/api/tasks/"+encodeURIComponent(t.id),"PATCH",{pinned:!t.pinned}));showNotice(t.pinned?"Задача откреплена.":"Задача закреплена.");}catch(e){showNotice(e.message);b.disabled=false;}},"icon-button","pin",{"aria-label":t.pinned?"Открепить задачу":"Закрепить задачу","aria-pressed":String(Boolean(t.pinned)),title:t.pinned?"Открепить":"Закрепить"});
+  list.append(el("li",{class:"task-row"},
+   el("div",{class:"task-desc"},title,el("div",{class:"task-meta"},s?el("span",{},s.name):null,t.priority==="high"?el("span",{class:"high"},"Высокий приоритет"):null,tagButtons)),
+   el("div",{class:"task-status"},el("span",{class:"status "+(statusText[t.status]?t.status:"todo")},statusText[t.status]||statusText.todo)),
+   el("div",{class:"task-assignee"},u?avatar(u.name):null,u?.name||"Не назначено"),
+   el("div",{class:"date"+(t.dueDate&&t.status!=="done"&&String(t.dueDate).slice(0,10)<today()?" past":"")},dt(t.dueDate)||"Без срока"),
+   el("div",{class:"task-control"},canEditTask(t)?pin:null)));
+ }
+ body.replaceChildren(head,list);
+}
+function formActions(save="Сохранить"){return el("div",{class:"form-actions"},btn("Отмена",()=>modal.close()),el("button",{type:"submit",class:"primary"},save));}
+function mandatoryField(name,v="",type="text",opts={}){return el("input",{name,type,class:"field",value:v,required:true,...opts});}
+function sectionDialog(existing=null){
+ openDialog(existing?"Настройки раздела":"Новый раздел",()=>{
+ const form=el("form");const loc=existing?.parentId??(view.page==="section"?view.section:"");
+ const parent=select("parentId",sectionOptions().filter(([id])=>!existing||!pathTo(id).some(s=>s.id===existing.id)),loc||"");q("option",parent).textContent="Корневой уровень";
+ const errorBox=el("div",{class:"form-error",role:"alert",hidden:true});
+ form.append(el("p",{class:"muted"},"Раздел можно вложить в другой раздел. Так задачи группируются в дерево."),
+ el("div",{class:"form-grid"},label("Название",mandatoryField("name",existing?.name||"","text",{maxlength:80,autofocus:true}),true),label("Вложить в",parent,true)),errorBox,formActions(existing?"Сохранить":"Создать раздел"));
+ withForm(form,async data=>{
+ const body={name:String(data.get("name")).trim(),parentId:data.get("parentId")||null};
+ const next=await api(existing?"/api/sections/"+encodeURIComponent(existing.id):"/api/sections",existing?"PATCH":"POST",body);
+ modal.close();apply(next);showNotice(existing?"Раздел обновлён.":"Раздел добавлен.");
+ },errorBox);
+ return form;
+ });
+}
+function gmailDraft(task,person){
+ if(!person?.email)return null;
+ const details=task.description?"\n\n"+task.description:"";
+ const due=task.dueDate?"\nСрок: "+dt(task.dueDate):"";
+ return "https://mail.google.com/mail/?"+new URLSearchParams({view:"cm",fs:"1",to:person.email,su:"Контур: "+task.title,body:"Привет, "+person.name+"!\n\nТебе назначена задача: "+task.title+details+due}).toString();
+}
+
+function taskDialog(task=null){
+ const own=!task||canEditTask(task),assigned=task&&task.assigneeId===st.me.id, canStatus=own||assigned;
+ openDialog(task?"Задача":"Новая задача",()=>{
+  const f=el("form");
+  const person=task?users().find(u=>u.id===task.assigneeId):null, s=task?sections().find(x=>x.id===task.sectionId):null;
+  const errBox=el("div",{class:"form-error",role:"alert",hidden:true});
+  if(own){
+   const sectionsDrop=select("sectionId",sectionOptions(),task?.sectionId??(view.page==="section"?view.section:""));
+   const assignee=select("assigneeId",[["","Не назначено"],...users().map(u=>[u.id,u.name])],task?.assigneeId||"");
+   const statuses=select("status",Object.entries(statusText),task?.status||"todo");
+   const priority=select("priority",Object.entries(priorityText),task?.priority||"normal");
+   const desc=el("textarea",{name:"description",class:"field",maxlength:4000},task?.description||"");
+   f.append(el("div",{class:"form-grid"},
+    label("Название задачи",mandatoryField("title",task?.title||"","text",{maxlength:140,autofocus:true}),true),
+    label("Описание",desc,true),
+    label("Раздел",sectionsDrop),label("Ответственный",assignee),
+    label("Статус",statuses),label("Приоритет",priority),
+    label("Срок",el("input",{name:"dueDate",class:"field",type:"date",value:task?.dueDate||""})),
+    label("Теги через запятую",el("input",{name:"tags",class:"field",type:"text",maxlength:160,value:(task?.tags||[]).join(", ")})),
+    el("label",{class:"check"},el("input",{name:"pinned",type:"checkbox",checked:Boolean(task?.pinned)}),"Закрепить сверху")));
+  }else{
+   put(f,el("p",{},el("strong",{},task.title)),el("p",{class:"muted readable-description"},task.description||"Без описания"),
+    el("p",{class:"muted"},person?.name||"Не назначено",s?" · "+s.name:"",task.dueDate?" · "+dt(task.dueDate):""),task.tags?.length?el("p",{class:"muted"},task.tags.map(t=>"#"+t).join(" ")):null,
+    canStatus?el("div",{class:"form-grid"},label("Статус",select("status",Object.entries(statusText),task.status))):el("p",{class:"muted gap-top"},"Менять задачу может её автор или владелец. Ответственный может менять статус."));
+  }
+  f.append(errBox);
+  if(canStatus){
+   f.append(formActions(task?"Сохранить":"Создать задачу"));
+   withForm(f,async data=>{
+    const payload=own?{title:String(data.get("title")).trim(),
+      description:String(data.get("description")||"").trim(),sectionId:data.get("sectionId")||null,
+      assigneeId:data.get("assigneeId")||null,tags:String(data.get("tags")||"").split(",").map(x=>x.trim().replace(/^#+/u,"")).filter(Boolean),
+      status:data.get("status"),priority:data.get("priority"),dueDate:data.get("dueDate")||null,pinned:data.has("pinned")}:{status:data.get("status")};
+    const next=await api("/api/tasks"+(task?"/"+encodeURIComponent(task.id):""),task?"PATCH":"POST",payload);
+    modal.close();apply(next);showNotice(task?"Задача обновлена.":"Задача создана.");
+   },errBox);
+  }
+if(task){
+   const manual=gmailDraft(task,person);
+   f.append(el("div",{class:"mail-panel"},el("div",{},
+   el("div",{},"Черновик уведомления"),
+   el("p",{class:"muted"},!person?"Назначь ответственного, чтобы подготовить письмо.":!person.email?"В профиле ответственного не указан email.":"Адрес и данные задачи откроются в Gmail. Отправку подтверждаешь там.")),
+   manual?el("a",{class:"secondary",target:"_blank",rel:"noopener noreferrer",href:manual},icon("mail"),"Черновик в Gmail"):null));
+  }
+  return f;
+ });
+}
+function teamDialog(){
+ openDialog("Локальные профили",()=>{
+  const box=el("section"),error=el("div",{class:"form-error",role:"alert",hidden:true});
+  box.append(el("p",{class:"muted"},"Профили помогают назначать задачи. Все профили и задачи открываются одним паролем хранилища. Это не отдельные аккаунты."));
+  const list=el("ul",{class:"member-list"});
+  for(const u of users()){
+   const current=u.id===st.me.id;
+   list.append(el("li",{},avatar(u.name),el("div",{class:"member-meta"},el("strong",{},u.name),u.email?el("p",{class:"muted"},u.email):null),
+    current?el("span",{class:"label-active"},"Активный"):btn("Выбрать",async ev=>{
+      const b=ev.currentTarget;b.disabled=true;error.hidden=true;
+      try{
+       const next=await api("/api/switch","POST",{id:u.id});
+       modal.close();view.page="all";view.section="";apply(next);showNotice("Активный профиль: "+u.name);
+      }catch(e){err(error,e);}finally{b.disabled=false;}
+    },"secondary member-select")));
+  }
+  box.append(list,error);
+  box.append(btn("Добавить профиль",newProfileDialog,"primary","plus"));
+  return box;
+ });
+}
+function newProfileDialog(){
+ openDialog("Добавить профиль",()=>{
+  const f=el("form"),e=el("div",{class:"form-error",role:"alert",hidden:true});
+  f.append(el("p",{class:"muted"},"Этот профиль можно выбрать ответственным за задачу."),
+   el("div",{class:"form-grid"},
+     label("Имя",mandatoryField("name","","text",{maxlength:80,autofocus:true}),true),
+     label("Email для черновиков Gmail",el("input",{class:"field",name:"email",type:"email",maxlength:254,autocomplete:"email",placeholder:"name@gmail.com"}),true)),
+   e,formActions("Добавить профиль"));
+  withForm(f,async d=>{
+   const next=await api("/api/profiles","POST",{name:String(d.get("name")||"").trim(),email:String(d.get("email")||"").trim()});
+   apply(next);teamDialog();showNotice("Локальный профиль добавлен.");
+  },e);
+  return f;
+ });
+}
+function canEditTask(task){return admin()||String(task?.createdBy||task?.createdById||task?.creatorId||"")===String(st.me?.id||"");}
+function render(){if(!unlocked||!st.me)gate();else shell();}
+async function start(){
+ try{stored=await vault().hasVault();gate();}
+ catch(e){
+  const retry=btn("Повторить",start,"primary","refresh");
+  root.replaceChildren(el("main",{id:"main",class:"gate",tabindex:"-1"},el("section",{class:"intro"},logo(),el("h1",{},"Не удалось открыть Контур"),el("p",{class:"banner-error",role:"alert"},e.message),retry)));
+ }
+}
+start();
+</script>
+</body>
+</html>
