@@ -379,5 +379,33 @@ end $$;
 revoke all on function public.kontur_before_user_created_v1(jsonb) from public, anon, authenticated;
 grant usage on schema public to supabase_auth_admin;
 grant execute on function public.kontur_before_user_created_v1(jsonb) to supabase_auth_admin;
+
+-- Board payload adds a server-authorized UI capability, without publishing the owner's email or changing task data.
+create or replace function kontur_private.can_manage_accounts_v1()
+returns boolean language plpgsql set search_path = '' as $
+begin
+    perform kontur_private.require_owner_v1();
+    return true;
+exception when insufficient_privilege then
+    return false;
+end $;
+revoke all on function kontur_private.can_manage_accounts_v1() from public, anon, authenticated;
+
+-- Guard the existing layout routine: replace only the exact return statement from
+-- the supported layout version, preserve attributes/body/grants, and fail on unknown code.
+do $capability_patch$
+declare
+    definition text := pg_catalog.pg_get_functiondef('public.kontur_board_layout()'::pg_catalog.regprocedure);
+    old_return text := 'return b||jsonb_build_object(''tasks'',rows,''sections'',folders);';
+    new_return text := 'return jsonb_set(b,''{actor,can_manage_accounts}'',to_jsonb(kontur_private.can_manage_accounts_v1()),true)||jsonb_build_object(''tasks'',rows,''sections'',folders);';
+begin
+    if pg_catalog.length(definition)-pg_catalog.length(pg_catalog.replace(definition,new_return,''))=pg_catalog.length(new_return) then
+        return;
+    end if;
+    if pg_catalog.length(definition)-pg_catalog.length(pg_catalog.replace(definition,old_return,''))<>pg_catalog.length(old_return) then
+        raise exception 'KONTUR_LAYOUT_CAPABILITY_PATCH_REQUIRES_REVIEW';
+    end if;
+    execute pg_catalog.replace(definition,old_return,new_return);
+end $capability_patch$;
 notify pgrst, 'reload schema';
 commit;
