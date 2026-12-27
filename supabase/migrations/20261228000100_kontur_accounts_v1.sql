@@ -5,6 +5,37 @@ begin;
 
 alter table kontur_private.people add column if not exists invite_removed_at timestamptz;
 
+-- Deployment: after BEGIN and before this section, set the owner's verified email
+-- with SET LOCAL kontur.owner_email='...'; never commit that address to this file.
+-- Existing configuration is not silently changed. The template fails closed if missing.
+create table if not exists kontur_private.owner_config_v1 (
+    singleton boolean primary key default true check (singleton),
+    email text not null check (email=pg_catalog.lower(pg_catalog.btrim(email)))
+);
+alter table kontur_private.owner_config_v1 enable row level security;
+revoke all on kontur_private.owner_config_v1 from public, anon, authenticated;
+do $owner_config$
+declare configured text := nullif(pg_catalog.lower(pg_catalog.btrim(pg_catalog.current_setting('kontur.owner_email',true))),'');
+begin
+    if configured is not null then
+        if not exists(
+            select 1 from auth.users u join kontur_private.people p
+              on p.email=pg_catalog.lower(pg_catalog.btrim(u.email))
+             and (p.user_id=u.id or p.user_id is null)
+            where p.email=configured and p.role='admin' and p.active
+              and u.email_confirmed_at is not null and u.deleted_at is null
+        ) then raise exception 'KONTUR_OWNER_CONFIGURATION_NOT_VERIFIED'; end if;
+        insert into kontur_private.owner_config_v1(singleton,email) values(true,configured)
+          on conflict(singleton) do nothing;
+        if not exists(select 1 from kontur_private.owner_config_v1 where singleton and email=configured) then
+            raise exception 'KONTUR_OWNER_CONFIGURATION_CONFLICT';
+        end if;
+    end if;
+    if not exists(select 1 from kontur_private.owner_config_v1 where singleton) then
+        raise exception 'KONTUR_OWNER_CONFIGURATION_REQUIRED';
+    end if;
+end $owner_config$;
+
 create table if not exists kontur_private.account_blocks_v1 (
     user_id uuid primary key,
     blocked_at timestamptz not null default pg_catalog.now(),
@@ -89,7 +120,7 @@ declare p kontur_private.people;
 begin
     p := kontur_private.actor();
     if p.role is distinct from 'admin'
-       or pg_catalog.lower(pg_catalog.btrim(p.email)) is distinct from 'fargoluminus@gmail.com'
+       or pg_catalog.lower(pg_catalog.btrim(p.email)) is distinct from (select o.email from kontur_private.owner_config_v1 o where o.singleton)
        or p.user_id is distinct from auth.uid() then
         raise exception 'KONTUR_OWNER_REQUIRED' using errcode='42501';
     end if;
@@ -253,7 +284,7 @@ begin
             raise exception 'KONTUR_ACCOUNT_NOT_FOUND';
         end if;
         address := target_email;
-        if user_id_in=owner_person.user_id or address='fargoluminus@gmail.com' then
+        if user_id_in=owner_person.user_id or address=pg_catalog.lower(owner_person.email) then
             raise exception 'KONTUR_OWNER_PROTECTED' using errcode='42501';
         end if;
         if action_in='block_account' then
@@ -295,7 +326,7 @@ begin
         if address is null or pg_catalog.length(address)>320 or address !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' then
             raise exception 'KONTUR_INVALID_EMAIL';
         end if;
-        if address='fargoluminus@gmail.com' or address=pg_catalog.lower(owner_person.email) then
+        if address=pg_catalog.lower(owner_person.email) then
             raise exception 'KONTUR_OWNER_PROTECTED' using errcode='42501';
         end if;
         if action_in='block_email' then
