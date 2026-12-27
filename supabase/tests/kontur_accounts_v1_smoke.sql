@@ -74,6 +74,8 @@ begin
   if other_id is not null then
     perform pg_catalog.set_config('request.jwt.claim.sub',other_id::text,true);
     perform pg_catalog.set_config('request.jwt.claims',jsonb_build_object('sub',other_id,'role','authenticated')::text,true);
+    got:=public.kontur_board_layout();
+    if got#>>'{actor,can_manage_accounts}' is distinct from 'false' then raise exception 'Nonowner board capability unexpectedly enabled'; end if;
     rejected:=false;
     begin perform public.kontur_admin_accounts_v1();
     exception when others then
