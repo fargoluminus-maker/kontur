@@ -1,6 +1,5 @@
 // Контур — Фатуи. Server-authorized account administration.
 // All privileged data and changes use owner-checked Supabase RPCs; no secret key in browser.
-const OWNER = "fargoluminus@gmail.com";
 const BLOCKED_ERRORS = new Set(["KONTUR_ACCOUNT_BLOCKED","KONTUR_EMAIL_BLOCKED","KONTUR_ACCOUNT_REMOVED","CONFIRMED_ACCOUNT_REQUIRED","INVITE_REQUIRED"]);
 const errorText = error => ({
   KONTUR_OWNER_REQUIRED: "Управление аккаунтами доступно только владельцу.",
@@ -18,7 +17,7 @@ const errorText = error => ({
   ? "Управление аккаунтами ещё не подключено к этой базе. Обратитесь к владельцу."
   : "Сервер не выполнил запрос. Изменения не подтверждены. Попробуйте обновить список.");
 export function isAccountOwner(actor) {
-  return actor?.role === "admin" && String(actor?.email ?? "").trim().toLowerCase() === OWNER;
+  return actor?.can_manage_accounts === true && actor?.role === "admin" && Boolean(normalize(actor?.email));
 }
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -55,6 +54,7 @@ const conditionLabels = {
   pending:"Не зарегистрированы",unconfirmed:"Не подтверждены",noaccess:"Без доступа"
 };
 export function createAccountAdmin({rpc,notify = () => {},afterChange,actor}) {
+  const ownerEmail = normalize(actor?.email);
   const panel = el("section",null,"team-panel admin-panel");
   panel.setAttribute("aria-labelledby","account-admin-title");
   const title = el("h2","Управление аккаунтами"); title.id = "account-admin-title";
@@ -115,7 +115,7 @@ export function createAccountAdmin({rpc,notify = () => {},afterChange,actor}) {
     }
     for (const row of filtered) {
       const status=stateOf(row),email=normalize(row.email);
-      const protectedOwner=email===OWNER;
+      const protectedOwner=!!ownerEmail && email===ownerEmail;
       const tr=el("tr");
       const who=el("td");who.append(el("strong",row.email||"Без email"),el("div",row.role==="admin"?"Администратор":row.invited?"Участник":"Вне команды","muted"));
       const state=el("td");state.append(el("span",stateLabels[status],"admin-status admin-status-"+status));
@@ -180,7 +180,7 @@ export function createAccountAdmin({rpc,notify = () => {},afterChange,actor}) {
   emailBlock.addEventListener("submit",event=>{
     event.preventDefault();const email=normalize(emailInput.value);
     if(!emailBlock.reportValidity()||!email||busy)return;
-    if(email===OWNER){notify("Адрес владельца защищён.");return;}
+    if(email===ownerEmail){notify("Адрес владельца защищён.");return;}
     action("block_email",{user_id_in:null,email_in:email},"Заблокировать email "+email+" и регистрацию с этим адресом?");
   });
   void load();return panel;
