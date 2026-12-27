@@ -6,6 +6,8 @@ do $$
 declare
   owner_id uuid;
   other_id uuid;
+  owner_email text;
+  candidate record;
   fake_email text := 'kontur-test-'||pg_catalog.gen_random_uuid()::text||'@example.invalid';
   hook_result jsonb;
   got jsonb;
@@ -43,11 +45,29 @@ begin
     rejected:=true;
   end;
   if not rejected then raise exception 'Anonymous directory unexpectedly allowed'; end if;
+  -- Discover the configured owner through the same verified private gate. This works
+  -- with both an earlier deployed owner gate and the private config template; no address is embedded.
+  for candidate in
+    select u.id, p.email
+    from auth.users u join kontur_private.people p
+      on p.email=pg_catalog.lower(pg_catalog.btrim(u.email)) and (p.user_id=u.id or p.user_id is null)
+    where p.role='admin' and p.active and u.email_confirmed_at is not null and u.deleted_at is null
+      and (u.banned_until is null or u.banned_until<=pg_catalog.now())
+  loop
+    perform pg_catalog.set_config('request.jwt.claim.sub',candidate.id::text,true);
+    perform pg_catalog.set_config('request.jwt.claims',jsonb_build_object('sub',candidate.id,'role','authenticated')::text,true);
+    begin
+      perform kontur_private.require_owner_v1();
+      owner_id:=candidate.id; owner_email:=candidate.email; exit;
+    exception when others then
+      if sqlerrm not in ('KONTUR_OWNER_REQUIRED','INVITE_REQUIRED','CONFIRMED_ACCOUNT_REQUIRED','KONTUR_ACCOUNT_BLOCKED','KONTUR_EMAIL_BLOCKED') then raise; end if;
+    end;
+  end loop;
   select u.id into other_id
   from auth.users u join kontur_private.people p
     on p.email=pg_catalog.lower(pg_catalog.btrim(u.email)) and (p.user_id=u.id or p.user_id is null)
    where u.email_confirmed_at is not null and u.deleted_at is null and p.active
-     and pg_catalog.lower(pg_catalog.btrim(u.email))<>'fargoluminus@gmail.com'
+     and (owner_id is null or u.id<>owner_id)
      and (u.banned_until is null or u.banned_until<=pg_catalog.now())
      and not exists(select 1 from kontur_private.account_blocks_v1 a where a.user_id=u.id)
      and not exists(select 1 from kontur_private.email_blocks_v1 e where e.email=p.email) limit 1;
@@ -71,21 +91,18 @@ begin
   else
     raise notice 'No confirmed nonowner active account available; member gate checked in staging/mock only.';
   end if;
-  select u.id into owner_id
-  from auth.users u join kontur_private.people p
-    on p.email=pg_catalog.lower(pg_catalog.btrim(u.email)) and (p.user_id=u.id or p.user_id is null)
-   where p.email='fargoluminus@gmail.com' and p.role='admin' and p.active
-     and u.email_confirmed_at is not null and u.deleted_at is null;
   if owner_id is not null then
     perform pg_catalog.set_config('request.jwt.claim.sub',owner_id::text,true);
     perform pg_catalog.set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);
+    got:=public.kontur_board_layout();
+    if got#>>'{actor,can_manage_accounts}' is distinct from 'true' then raise exception 'Owner board capability missing'; end if;
     got:=public.kontur_admin_accounts_v1();
     if jsonb_typeof(got->'users') is distinct from 'array' or not (got ? 'server_time') then
       raise exception 'Owner directory response malformed';
     end if;
     foreach action_name in array array['block_account','unblock_account','delete_account','block_email','unblock_email','delete_email'] loop
       rejected:=false;
-      begin perform public.kontur_admin_account_action_v1(action_name,owner_id,'fargoluminus@gmail.com');
+      begin perform public.kontur_admin_account_action_v1(action_name,owner_id,owner_email);
       exception when others then
         if sqlerrm is distinct from 'KONTUR_OWNER_PROTECTED' then raise; end if;
         rejected:=true;
